@@ -1,12 +1,14 @@
 import Foundation
 
 struct World {
-  static let srcUrl = URL(string: CommandLine.arguments[1])!
-  static let dstUrl = URL(string: CommandLine.arguments[2])!
-  static let fileManager = FileManager.default
-  static let print = CommandLine.arguments[3...].contains("--verbose")
-    ? { Swift.print($0) }
-    : { _ in }
+  static let srcUrl = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+  static let dstUrl = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
+  static var fileManager: FileManager { .default }
+  static func print(_ url: URL) {
+    if CommandLine.arguments.dropFirst(3).contains("--verbose") {
+      Swift.print(url.path)
+    }
+  }
 }
 
 func setupSubdirectories() throws {
@@ -16,11 +18,9 @@ func setupSubdirectories() throws {
     "images",
     "projects",
   ].forEach {
-    let path = World.dstUrl.appendingPathComponent($0).absoluteString
-    if !World.fileManager.fileExists(atPath: path) {
-      try World.fileManager.createDirectory(atPath: path,
-                                            withIntermediateDirectories: true)
-    }
+    try World.fileManager.createDirectory(
+      at: World.dstUrl.appendingPathComponent($0, isDirectory: true),
+      withIntermediateDirectories: true)
   }
 }
 
@@ -104,6 +104,18 @@ func root() -> [Artifact] {
     Artifact(serialize(html: error(404, "Not Found")), "404.html"),
     Artifact(serialize(html: about), "about.html"),
   ]
+}
+
+let arguments = Array(CommandLine.arguments.dropFirst())
+let usage = "Usage: Builder <source-directory> <destination-directory> [--verbose]\n"
+if arguments == ["--help"] || arguments == ["-h"] {
+  print(usage, terminator: "")
+  exit(EXIT_SUCCESS)
+}
+guard (arguments.count == 2 || (arguments.count == 3 && arguments[2] == "--verbose")),
+      !arguments.prefix(2).contains(where: { $0.hasPrefix("--") }) else {
+  FileHandle.standardError.write(Data(usage.utf8))
+  exit(EXIT_FAILURE)
 }
 
 try setupSubdirectories()

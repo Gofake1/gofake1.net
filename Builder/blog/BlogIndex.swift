@@ -3,22 +3,22 @@ import Html
 func blogIndex(_ posts: [BlogLi]) -> Node {
   return baseHtml([
     baseHead(title: "Gofake1 - Blog", styles: [.list, .navbar], content: [
-      link([
-        href("feed.atom"),
+      .link(attributes: [
+        .href("feed.atom"),
         .init("type", "application/atom+xml"),
-        rel(.alternate),
-        title("Gofake1 - Blog")
+        .rel(.alternate),
+        .title("Gofake1 - Blog")
       ])
     ]),
-    body([
+    .body([
       navbar(selection: .blog),
-      div([`class`("list")], [
-        ul(posts.map {
-          li([
-            h3([a([href($0.href)], [.text($0.title)])]),
-            p([.text($0.date)])
+      .div(attributes: [.class("list")], [
+        .ul(.fragment(posts.map {
+          .li([
+            .h3([.a(attributes: [.href($0.href)], [.text($0.title)])]),
+            .p([.text($0.date)])
           ])
-        })
+        }))
       ])
     ])
   ])

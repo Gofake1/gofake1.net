@@ -4,9 +4,9 @@ import HtmlCmarkSupport
 func blog(_ post: Blog) -> Node {
   return baseHtml([
     baseHead(title: post.title, styles: [.blog, .navbar]),
-    body([
+    .body([
       navbar(),
-      div([`class`("blog-entry")], try! markdown(post.markdown))
+      .div(attributes: [.class("blog-entry")], .fragment(try! markdown(post.markdown)))
     ])
   ])
 }
